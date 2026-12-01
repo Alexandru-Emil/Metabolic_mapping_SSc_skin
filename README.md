@@ -2,7 +2,14 @@
 
 Analysis code for **Single cell mapping of the metabolic landscape of skin fibrosis in systemic sclerosis**, by Devakumar, Li, Filla, Rius Rigau, Györfi, Zhi, Zhu, Qi, Tümerdem, Neelagar, Wang, Liang, Bergmann, Schett, Distler and Matei.
 
-Code archive: [10.5281/zenodo.23107218](https://doi.org/10.5281/zenodo.23107218) (all versions). Figure source data: [10.5281/zenodo.23121925](https://doi.org/10.5281/zenodo.23121925). Bulk RNA-seq counts and sample metadata: [10.5281/zenodo.23118953](https://doi.org/10.5281/zenodo.23118953).
+The latest code release, **v1.0.5**, corrects the plots for supplementary panels S10A-C, S11B and S22B-C. [GitHub release](https://github.com/Alexandru-Emil/Metabolic_mapping_SSc_skin/releases/tag/v1.0.5) · [Zenodo archive for v1.0.5](https://doi.org/10.5281/zenodo.24720206) · [Code DOI for all versions](https://doi.org/10.5281/zenodo.23107218)
+
+**Study data**
+
+- **Xenium spatial transcriptomics** for six skin samples, including transcript coordinates, morphology images and the gene panel. Files are available by access request. [Zenodo dataset](https://doi.org/10.5281/zenodo.24680417)
+- **Bulk RNA-seq gene counts and sample metadata** are available by access request. [Zenodo dataset](https://doi.org/10.5281/zenodo.23118953)
+- **Figure source data** are publicly available. [Zenodo dataset](https://doi.org/10.5281/zenodo.23121925)
+
 Preprint: Devakumar, V., Li, Y.-N., Filla, T. et al. **Single cell mapping of the metabolic landscape of skin fibrosis in systemic sclerosis.** *bioRxiv* (2025). [10.1101/2025.04.14.648761](https://doi.org/10.1101/2025.04.14.648761).
 
 ## Organization
