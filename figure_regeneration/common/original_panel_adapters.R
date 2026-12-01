@@ -207,6 +207,12 @@ original_network <- function(d) {
   })
   wrap_plots(plots,ncol=2,guides="collect")
 }
+# Prism interpolates percentiles at rank (n + 1) * p for these panels.
+median_quartiles <- function(x) {
+  q <- quantile(x, c(.25, .5, .75), type = 6, names = FALSE)
+  data.frame(centre = q[2], lower = q[1], upper = q[3])
+}
+
 original_functional_bar <- function(d,key) {
   if(grepl("^S10/",key)) {
     x<-"dose_label";y<-"normalized_viability";facet<-NULL
@@ -221,17 +227,23 @@ original_functional_bar <- function(d,key) {
   }
   lev<-unique(d[[x]]);d[[x]]<-factor(d[[x]],levels=lev)
   formula<-if(is.null(facet))reformulate(x,y) else reformulate(c(x,facet),y)
-  tab<-aggregate(formula,d,function(v)c(mean=mean(v),sem=sd(v)/sqrt(length(v))))
-  tab$mean<-tab[[y]][,"mean"];tab$sem<-tab[[y]][,"sem"]
-  p<-ggplot(tab,aes(.data[[x]],mean,fill=.data[[x]]))+
+  intervals <- if (grepl("^S10/", key) || key == "S11/B") median_quartiles else function(v) {
+    centre <- mean(v)
+    sem <- sd(v) / sqrt(length(v))
+    data.frame(centre = centre, lower = centre - sem, upper = centre + sem)
+  }
+  tab <- aggregate(formula, d, function(v) unlist(intervals(v), use.names = TRUE))
+  tab <- cbind(tab[setdiff(names(tab), y)], as.data.frame(tab[[y]]))
+  p<-ggplot(tab,aes(.data[[x]],centre,fill=.data[[x]]))+
     geom_col(width=.7,colour="grey35",linewidth=.4,alpha=.7)+
-    geom_errorbar(aes(ymin=mean-sem,ymax=mean+sem),width=.25,colour="grey30",linewidth=.4)+
+    geom_errorbar(aes(ymin=lower,ymax=upper),width=.25,colour="grey30",linewidth=.4)+
     geom_point(data=d,aes(.data[[x]],.data[[y]],colour=.data[[x]]),position=position_jitter(width=.12,height=0,seed=1),size=1.8,inherit.aes=FALSE)+
     scale_fill_manual(values=setNames(colors,lev),guide="none")+scale_colour_manual(values=setNames(colors,lev),guide="none")+
     labs(x=NULL,y=y)+theme_panel()+theme(axis.text.x=element_text(angle=45,hjust=1))
   if(!is.null(facet))p<-p+facet_wrap(reformulate(facet),nrow=1)
   if(grepl("^S10/",key)) {
-    p<-p+annotate("rect",xmin=1.5,xmax=2.5,ymin=0,ymax=145,fill=NA,colour="red",linetype="dotted")+coord_cartesian(ylim=c(0,150))
+    p<-p+annotate("rect",xmin=1.5,xmax=2.5,ymin=0,ymax=145,fill=NA,colour="red",linetype="dotted")+coord_cartesian(ylim=c(0,150))+
+      labs(title = c("S10/A" = "2DG", "S10/B" = "LDHA", "S10/C" = "OXPHOS")[[key]], y = "Cell viability")
   }
   if(key=="S11/A") {
     stats<-lapply(split(d,d$Channel),function(a){
@@ -243,7 +255,7 @@ original_functional_bar <- function(d,key) {
   if(key=="S11/B") {
     stats<-rstatix::dunn_test(d,normalized_collagen_percent~condition,p.adjust.method="bonferroni")
     stats<-stats[stats$group1=="Control",];stats$label<-formatC(stats$p.adj,digits=4,format="f");stats$y.position<-c(120,145)
-    p<-p+ggpubr::stat_pvalue_manual(stats,label="label",inherit.aes=FALSE)
+    p<-p+ggpubr::stat_pvalue_manual(stats,label="label",inherit.aes=FALSE)+labs(y="Fold change vs. matched control (%)")
   }
   p
 }

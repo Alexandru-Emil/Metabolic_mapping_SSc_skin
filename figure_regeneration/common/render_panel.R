@@ -200,6 +200,25 @@ correlation_panel <- function(d, spec) {
 }
 make_panel <- function(d, spec) {
   type <- spec$type
+  if (type == "lactate") {
+    d$condition <- factor(d$condition, levels = c("Healthy", "SSc"))
+    pairs <- tidyr::pivot_wider(d, id_cols = EC_line, names_from = condition, values_from = corrected_lactate)
+    if (anyNA(pairs)) stop("Missing lactate measurement for a paired endothelial line")
+    paired_test <- t.test(pairs$SSc, pairs$Healthy, paired = TRUE)
+    bars <- d %>% group_by(condition) %>%
+      summarise(centre = mean(corrected_lactate), sd = sd(corrected_lactate), .groups = "drop")
+    return(ggplot(bars, aes(condition, centre, fill = condition)) +
+      geom_col(width = .65, colour = "black", linewidth = .4) +
+      geom_errorbar(aes(ymin = centre - sd, ymax = centre + sd), width = .20) +
+      geom_point(data = d, aes(y = corrected_lactate),
+                 position = position_jitter(width = .07, height = 0, seed = 1), size = 1.8) +
+      scale_fill_manual(values = c(Healthy = "#1C75BC", SSc = "#ED2D2E"), guide = "none") +
+      scale_y_continuous(breaks = seq(425000, 525000, 25000), labels = scales::label_number(big.mark = ""),
+                         expand = expansion(mult = 0)) +
+      coord_cartesian(ylim = c(420000, 530000)) +
+      labs(title = "Extracellular lactate accumulation", subtitle = sprintf("p=%.3f", paired_test$p.value),
+           x = NULL, y = "Lactate signal") + theme_panel() + theme(plot.subtitle = element_text(hjust = .5)))
+  }
   if (type == "heatmap") return(draw_heatmap(d,spec))
   if (type == "heatmap_split") {
     pieces <- lapply(split(d,d$disease),function(a)draw_heatmap(a,spec))
@@ -255,25 +274,47 @@ make_panel <- function(d, spec) {
   if (type == "model_frequency") return(ggplot(d,aes(scenario_label,frequency,fill=predicted_ec_state_like))+geom_col(position="dodge")+scale_y_continuous(labels=scales::percent)+labs(x=NULL,y="Predicted state frequency",fill=NULL)+theme_panel())
   if (type == "model_spatial") return(ggplot(d,aes(x_centroid,y_centroid,colour=transition))+geom_point(size=1.3)+facet_wrap(~donor,scales="free")+scale_y_reverse()+labs(x="X (um)",y="Y (um)",colour="State transition")+theme_panel())
   if (type == "seahorse") {
-    endpoint <- d[d$plot=="Respiration endpoint",]; time <- d[d$plot!="Respiration endpoint",]
+    d$group <- factor(d$group, levels = c("Healthy", "Progressive SSc"))
+    endpoint <- d[d$plot == "Respiration endpoint", ]
+    endpoint$measure <- factor(endpoint$measure, levels = c("Basal OCR", "ATP-linked respiration", "Maximal OCR"))
+    time <- d[d$plot == "OCR time trace", ]
     require_packages_panel(c("lme4","lmerTest","pbkrtest"))
     models <- lapply(split(endpoint,endpoint$measure),function(dd) {
-      dd$group <- factor(dd$group,levels=c("Healthy","Progressive SSc"));dd$EC_line<-factor(dd$EC_line)
+      dd$EC_line <- factor(dd$EC_line)
       fit <- lmerTest::lmer(value~group+EC_line+(1|donor),data=dd)
       result <- anova(fit,ddf="Kenward-Roger")
-      data.frame(measure=dd$measure[1],p=result["group","Pr(>F)"])
+      data.frame(measure = dd$measure[1], p = result["group", "Pr(>F)"],
+                 annotation_y = max(dd$value) + .13 * diff(range(dd$value)))
     })
     stats <- do.call(rbind,models)
-    endpoint$group<-factor(endpoint$group,levels=c("Healthy","Progressive SSc"))
-    means<-endpoint%>%group_by(group,measure)%>%summarise(mean=mean(value),sem=sd(value)/sqrt(n()),.groups="drop")
-    p1 <- ggplot(means,aes(group,mean,fill=group))+geom_col(width=.65,alpha=.65)+geom_errorbar(aes(ymin=mean-sem,ymax=mean+sem),width=.2)+
-      geom_point(data=endpoint,aes(group,value),inherit.aes=FALSE,position=position_jitter(width=.12,height=0,seed=1),size=1.3)+
-      facet_wrap(~measure,scales="free_y")+scale_fill_manual(values=colours_for(endpoint$group))+theme_panel()+labs(x=NULL,y="OCR")+
-      geom_text(data=stats,aes(x=1.5,y=Inf,label=sprintf("p = %.3g",p)),inherit.aes=FALSE,vjust=1.5,size=3)
-    a <- aggregate(time$value,list(group=time$group,time=time$time_minutes),function(x)c(mean=mean(x),se=sd(x)/sqrt(length(x))))
-    a$mean <- a$x[,"mean"]; a$se <- a$x[,"se"]
-    p2 <- ggplot(a,aes(time,mean,colour=group))+geom_line()+geom_point()+geom_errorbar(aes(ymin=mean-se,ymax=mean+se),width=.4)+scale_colour_manual(values=colours_for(a$group))+labs(x="Time (min)",y="OCR")+theme_panel()
-    return(p2/p1)
+    endpoints_plot <- ggplot(endpoint, aes(group, value, colour = group)) +
+      geom_boxplot(aes(group = group), width = .52, outlier.shape = NA,
+                   colour = "grey30", fill = NA, linewidth = .45) +
+      geom_point(aes(shape = EC_line), position = position_jitter(width = .12, height = 0, seed = 1),
+                 size = 2, alpha = .85) +
+      facet_wrap(~measure, scales = "free_y", nrow = 1) +
+      geom_text(data = stats, aes(x = 1.5, y = annotation_y, label = sprintf("P = %.4f", p)),
+                inherit.aes = FALSE, vjust = 0, size = 3.2) +
+      scale_colour_manual(values = c(Healthy = "#2878B5", "Progressive SSc" = "#E83F3F")) +
+      scale_shape_manual(values = c(EC1 = 16, EC2 = 17, EC3 = 15), labels = c("1", "2", "3")) +
+      scale_y_continuous(expand = expansion(mult = c(.05, .15))) +
+      labs(x = NULL, y = "OCR-derived value", colour = NULL, shape = "EC line") +
+      theme_panel() + theme(axis.text.x = element_text(angle = 25, hjust = 1))
+
+    trace <- time %>% group_by(group, time_minutes) %>% summarise(median_quartiles(value), .groups = "drop")
+    # Schematic treatment guides read from the submitted figure (minutes).
+    treatments <- data.frame(minute = c(18, 36, 55), label = c("Oligomycin", "FCCP", "Rotenone+Antimycin"))
+    trace_plot <- ggplot(trace, aes(time_minutes, centre, colour = group, shape = group)) +
+      geom_vline(data = treatments, aes(xintercept = minute), linetype = "dashed", colour = "grey70") +
+      geom_errorbar(aes(ymin = lower, ymax = upper), width = 1.2) + geom_line() + geom_point(size = 2) +
+      geom_text(data = treatments, aes(x = minute, y = 40, label = label), inherit.aes = FALSE,
+                vjust = -.5, size = 2.6) +
+      scale_colour_manual(values = c(Healthy = "#5656FF", "Progressive SSc" = "#FF5252")) +
+      scale_shape_manual(values = c(Healthy = 16, "Progressive SSc" = 15)) +
+      scale_x_continuous(breaks = seq(0, 80, 20)) + scale_y_continuous(breaks = seq(0, 40, 10)) +
+      coord_cartesian(xlim = c(0, 80), ylim = c(0, 43), expand = FALSE) +
+      labs(x = "Time (minutes)", y = "OCR (pmol/min)", colour = NULL, shape = NULL) + theme_panel()
+    return(trace_plot / endpoints_plot)
   }
   stop("Unknown panel renderer: ",type)
 }

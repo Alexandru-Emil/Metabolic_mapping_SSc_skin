@@ -51,11 +51,11 @@ Original plotting functions and expressions are retained in `common/original_plo
 | 9F | [Figure_9/Panel_F.R](Figure_9/Panel_F.R) | `Figure_9/Panel_F_values.csv` | 9 | imc/workflows/Freq/Freq_clust.Rmd; imc/workflows/Met_expr/Met_expr.Rmd |
 | 9G | [Figure_9/Panel_G.R](Figure_9/Panel_G.R) | `Figure_9/Panel_G_values.csv` | 9 | imc/workflows/Freq/Freq_clust.Rmd; imc/workflows/Met_expr/Met_expr.Rmd |
 | 9H | [Figure_9/Panel_H.R](Figure_9/Panel_H.R) | `Figure_9/Panel_H_values.csv` | 9 | imc/workflows/Freq/Freq_clust.Rmd; imc/workflows/Met_expr/Met_expr.Rmd |
-| S10A | [Figure_S10/Panel_A.R](Figure_S10/Panel_A.R) | `Figure_S10/Panel_A_values.csv` | 24 | Original embedded Prism/Excel numerical plots; bar/SEM adapter |
-| S10B | [Figure_S10/Panel_B.R](Figure_S10/Panel_B.R) | `Figure_S10/Panel_B_values.csv` | 24 | Original embedded Prism/Excel numerical plots; bar/SEM adapter |
-| S10C | [Figure_S10/Panel_C.R](Figure_S10/Panel_C.R) | `Figure_S10/Panel_C_values.csv` | 24 | Original embedded Prism/Excel numerical plots; bar/SEM adapter |
+| S10A | [Figure_S10/Panel_A.R](Figure_S10/Panel_A.R) | `Figure_S10/Panel_A_values.csv` | 24 | Median and 25th-75th percentiles (Prism interpolation) |
+| S10B | [Figure_S10/Panel_B.R](Figure_S10/Panel_B.R) | `Figure_S10/Panel_B_values.csv` | 24 | Median and 25th-75th percentiles (Prism interpolation) |
+| S10C | [Figure_S10/Panel_C.R](Figure_S10/Panel_C.R) | `Figure_S10/Panel_C_values.csv` | 24 | Median and 25th-75th percentiles (Prism interpolation) |
 | S11A | [Figure_S11/Panel_A.R](Figure_S11/Panel_A.R) | `Figure_S11/Panel_A_values.csv` | 48 | Original embedded Prism/Excel numerical plots; bar/SEM adapter |
-| S11B | [Figure_S11/Panel_B.R](Figure_S11/Panel_B.R) | `Figure_S11/Panel_B_values.csv` | 24 | Original embedded Prism/Excel numerical plots; bar/SEM adapter |
+| S11B | [Figure_S11/Panel_B.R](Figure_S11/Panel_B.R) | `Figure_S11/Panel_B_values.csv` | 24 | Median and 25th-75th percentiles (Prism interpolation) |
 | S12unlettered | [Figure_S12/Panel_unlettered.R](Figure_S12/Panel_unlettered.R) | `Figure_S12/Panel_unlettered_values.csv` | 12 | Archived functional quantification; normalized bar/SEM adapter |
 | S13A | [Figure_S13/Panel_A.R](Figure_S13/Panel_A.R) | `Figure_S13/Panel_A_values.csv` | 4,373 | imc/workflows/20231212_FibClustering.Rmd; shared/workflows/IMC_heatmap_sankey_new.Rmd |
 | S13B | [Figure_S13/Panel_B.R](Figure_S13/Panel_B.R) | `Figure_S13/Panel_B_values.csv` | 4,373 | imc/workflows/20231212_FibClustering.Rmd |
@@ -91,8 +91,8 @@ Original plotting functions and expressions are retained in `common/original_plo
 | S20D | [Figure_S20/Panel_D.R](Figure_S20/Panel_D.R) | `Figure_S20/Panel_D_values.csv` | 32 | imc/workflows/Dist_ridge/Dist_to_cell_types_density_heatmap.Rmd |
 | S21B | [Figure_S21/Panel_B.R](Figure_S21/Panel_B.R) | `Figure_S21/Panel_B_values.csv` | 4 | mintflow/workflows/redo_main_mintflow_cached_other_ec_labels_fast.R |
 | S21C | [Figure_S21/Panel_C.R](Figure_S21/Panel_C.R) | `Figure_S21/Panel_C_values.csv` | 326 | mintflow/workflows/redo_main_mintflow_cached_other_ec_labels_fast.R |
-| S22B | [Figure_S22/Panel_B.R](Figure_S22/Panel_B.R) | `Figure_S22/Panel_B_values.csv` | 6 | imc/workflows/Freq/Freq_clust.Rmd; imc/workflows/Met_expr/Met_expr.Rmd |
-| S22C | [Figure_S22/Panel_C.R](Figure_S22/Panel_C.R) | `Figure_S22/Panel_C_values.csv` | 189 | functional/additional_source_workflows/cfc5d9ba_analyze_seahorse_crossed_design.R |
+| S22B | [Figure_S22/Panel_B.R](Figure_S22/Panel_B.R) | `Figure_S22/Panel_B_values.csv` | 6 | Mean and sample SD, two-sided t-test paired by endothelial line |
+| S22C | [Figure_S22/Panel_C.R](Figure_S22/Panel_C.R) | `Figure_S22/Panel_C_values.csv` | 189 | OCR trace with median and 25th-75th percentiles, endpoint boxplots with individual measurements and mixed-model P values |
 | S23A | [Figure_S23/Panel_A.R](Figure_S23/Panel_A.R) | `Figure_S23/Panel_A_values.csv` | 147 | imc/workflows/Met_expr/Met_expr.Rmd; imc/workflows/20231212_FibClustering.Rmd |
 | S23B | [Figure_S23/Panel_B.R](Figure_S23/Panel_B.R) | `Figure_S23/Panel_B_values.csv` | 16 | imc/workflows/Freq/Freq_clust.Rmd; imc/workflows/Met_expr/Met_expr.Rmd |
 | S23C | [Figure_S23/Panel_C.R](Figure_S23/Panel_C.R) | `Figure_S23/Panel_C_values.csv` | 16 | imc/workflows/Freq/Freq_clust.Rmd; imc/workflows/Met_expr/Met_expr.Rmd |
