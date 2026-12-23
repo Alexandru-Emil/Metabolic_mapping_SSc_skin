@@ -120,7 +120,15 @@ make_original_panel <- function(d,spec,key,data_dir) {
     return(e$single_treatment_plot(plot_data,as.character(d$Treatment[1])))
   }
   if(grepl("^S10/|^S11/|^S12/",key))return(original_functional_bar(d,key))
-  if(key=="2/C" || (spec$type=="box" && "frequency_fraction"%in%names(d)))return(original_imc_box(d,spec$x,spec$y,spec$facet,frequency=key!="2/C"))
+  if (key == "2/C" || (spec$type == "box" && "frequency_fraction" %in% names(d))) {
+    if (isTRUE(spec$pool_ssc)) {
+      groups <- d[[spec$x]]
+      stopifnot(setequal(groups, c("Healthy", "Stable SSc", "Progressive SSc")))
+      d[[spec$x]] <- ifelse(groups == "Healthy", "Healthy", "SSc")
+    }
+    return(original_imc_box(d, spec$x, spec$y, spec$facet, frequency = key != "2/C",
+                            key = key, rank_sum_outcomes = spec$rank_sum_outcomes))
+  }
   # The original IMC notebooks use dittoDimPlot for saved embeddings and scores.
   if(spec$type %in% c("umap","score_umap") && !grepl("^5/|^S14/A",key)) {
     require_packages_panel(c("SingleCellExperiment","dittoSeq"))
@@ -156,9 +164,26 @@ original_rnaseq_heatmap <- function(d,key) {
     labels_col=c(paste0("C",1:5),paste0(code,1:5)),angle_col=45,border_color=NA,
     legend_breaks=c(-2,0,2),legend_labels=c("-2","0","2"),silent=TRUE)$gtable
 }
-original_imc_box <- function(d,x,y,facet=NULL,frequency=TRUE) {
+# R 4.4 used the continuity-corrected approximation for ties in these small samples.
+rank_sum_pairs <- function(a, x, y) {
+  pairs <- combn(levels(a[[x]]), 2, simplify = FALSE)
+  bind_rows(lapply(pairs, function(pair) {
+    u <- a[[y]][a[[x]] == pair[1]]
+    v <- a[[y]][a[[x]] == pair[2]]
+    result <- wilcox.test(u, v, paired = FALSE, alternative = "two.sided",
+                          exact = !anyDuplicated(c(u, v)), correct = TRUE)
+    data.frame(group1 = pair[1], group2 = pair[2], p = result$p.value)
+  }))
+}
+
+original_imc_box <- function(d,x,y,facet=NULL,frequency=TRUE,key="",rank_sum_outcomes=NULL) {
   # Geometry, comparisons, and components from Met_expr.Rmd / Freq_clust.Rmd.
-  d[[x]]<-ordered_groups(d[[x]])
+  pooled <- grepl("^S7/[C-J]$", key) || key == "S23/B"
+  if (key %in% c("2/C", "S23/C")) {
+    d[[x]] <- factor(d[[x]], levels = c("Healthy", "Progressive SSc", "Stable SSc"))
+    stopifnot(!anyNA(d[[x]]))
+  } else d[[x]] <- ordered_groups(d[[x]])
+  if (key == "2/C") d[[facet]] <- factor(d[[facet]], levels = c("Glycolysis", "TCA/OXPHOS", "HIF1a", "NOX4"))
   p<-ggplot(d,aes(.data[[x]],.data[[y]],fill=.data[[x]]))+geom_boxplot(outlier.shape=NA)+
     geom_point(position=position_dodge2(width=.5,padding=1.5))+theme_minimal()+
     theme(axis.text.x=element_text(size=14,face="bold",angle=45,hjust=1),axis.text.y=element_text(size=14,face="bold"),legend.text=element_text(size=14,face="bold"),axis.title=element_text(size=14,face="bold"),legend.title=element_text(size=14,face="bold"),plot.title=element_text(size=16,face="bold"),strip.text=element_text(size=14,face="bold"))+
@@ -169,18 +194,37 @@ original_imc_box <- function(d,x,y,facet=NULL,frequency=TRUE) {
   for(a in groups) {
     a<-a[is.finite(a[[y]])&!is.na(a[[x]]),];a[[x]]<-droplevels(a[[x]])
     if(nlevels(a[[x]])<2)next
-    if(nlevels(a[[x]])==2)res<-rstatix::wilcox_test(a,reformulate(x,y)) else res<-rstatix::dunn_test(a,reformulate(x,y),p.adjust.method="none")
+    if (pooled || (key == "2/C" && as.character(a[[facet]][1]) %in% rank_sum_outcomes)) {
+      res <- rank_sum_pairs(a, x, y)
+    } else if (nlevels(a[[x]]) == 2) {
+      res <- rstatix::wilcox_test(a, reformulate(x, y))
+    } else {
+      res <- rstatix::dunn_test(a, reformulate(x, y), p.adjust.method = "none")
+    }
     if(!"p.adj"%in%names(res))res$p.adj<-res$p
     res$label<-ifelse(res$p.adj<.001,sprintf("p = %.2e",res$p.adj),ifelse(res$p.adj<.01,sprintf("p = %.5f",res$p.adj),ifelse(res$p.adj<.1,sprintf("p = %.4f",res$p.adj),sprintf("p = %.3f",res$p.adj))))
+    if (pooled) res$label <- format.pval(res$p, digits = 2)
+    if (key == "2/C") {
+      rank_sum <- as.character(a[[facet]][1]) %in% rank_sum_outcomes
+      res$label <- if (rank_sum) sprintf("%.3f", res$p) else formatC(res$p, digits = 3, format = "g", width = 1)
+    }
+    if (key %in% c("S23/B", "S23/C")) {
+      res$label <- ifelse(res$p < .01, "**", ifelse(res$p < .05, "*", "ns"))
+    }
     span<-diff(range(a[[y]]));if(span==0)span<-.1
     unit_scale<-if(y=="frequency_percent")100 else 1
     offsets<-if(frequency)c(.1,.15,.1)*unit_scale else c(.25,.5,.25)
+    if (pooled || key %in% c("2/C", "S23/C")) offsets <- span * c(.15, .36, .15)
     res$y.position<-max(a[[y]])+offsets[seq_len(nrow(res))]
     if(!is.null(facet))res[[facet]]<-a[[facet]][1]
     tests[[length(tests)+1]]<-res
   }
   if(length(tests))p<-p+ggpubr::stat_pvalue_manual(bind_rows(tests),label="label",inherit.aes=FALSE,bracket.shorten=.05)
-  if(length(unique(d[[x]]))>2) {
+  if (key == "2/C" || pooled || key == "S23/C") {
+    p <- p + scale_y_continuous(expand = expansion(mult = c(.05, .16))) +
+      theme(legend.position = "none") + labs(y = if (frequency) "Frequency" else "Score (z-scaled)")
+  }
+  if(length(unique(d[[x]]))>2 && !key %in% c("2/C","S23/C")) {
     kw<-lapply(groups,function(a){a<-a[is.finite(a[[y]]),];v<-kruskal.test(reformulate(x,y),data=a)$p.value
       z<-data.frame(label=paste0("Kruskal-Wallis, p = ",format.pval(v,digits=2)),y=max(a[[y]])+if(frequency){if(y=="frequency_percent")25 else .25}else .75)
       if(!is.null(facet))z[[facet]]<-a[[facet]][1];z})
@@ -244,6 +288,19 @@ original_functional_bar <- function(d,key) {
   if(grepl("^S10/",key)) {
     p<-p+annotate("rect",xmin=1.5,xmax=2.5,ymin=0,ymax=145,fill=NA,colour="red",linetype="dotted")+coord_cartesian(ylim=c(0,150))+
       labs(title = c("S10/A" = "2DG", "S10/B" = "LDHA", "S10/C" = "OXPHOS")[[key]], y = "Cell viability")
+  }
+  if (key == "S12/unlettered") {
+    # Pair by donor regardless of input row order. Both comparisons use vehicle.
+    treatments <- c("2DG+OX", "LDHA+OX")
+    stopifnot(setequal(lev, c("Control", treatments)), !anyNA(d$donor),
+              all(table(d$donor, d$Condition) == 1L), all(is.finite(d$FoldChange)))
+    wide <- tidyr::pivot_wider(d, id_cols = donor, names_from = Condition, values_from = FoldChange)
+    pv <- vapply(treatments, function(trt) {
+      t.test(wide[[trt]], wide$Control, paired = TRUE, alternative = "two.sided")$p.value
+    }, numeric(1))
+    comparisons <- data.frame(group1 = "Control", group2 = treatments,
+                              label = sprintf("%.3f", pv), y.position = max(d$FoldChange) * c(1.09, 1.24))
+    p <- p + ggpubr::stat_pvalue_manual(comparisons, label = "label", inherit.aes = FALSE)
   }
   if(key=="S11/A") {
     stats<-lapply(split(d,d$Channel),function(a){

@@ -2,7 +2,7 @@
 
 Analysis code for **Single cell mapping of the metabolic landscape of skin fibrosis in systemic sclerosis**, by Devakumar, Li, Filla, Rius Rigau, Györfi, Zhi, Zhu, Qi, Tümerdem, Neelagar, Wang, Liang, Bergmann, Schett, Distler and Matei.
 
-The latest code release, **v1.0.6**, updates the checksum for the corrected Figure S17D source table. The plotting code is unchanged. [GitHub release](https://github.com/Alexandru-Emil/Metabolic_mapping_SSc_skin/releases/tag/v1.0.6) · [Zenodo archive for v1.0.6](https://doi.org/10.5281/zenodo.25565934) · [Code DOI for all versions](https://doi.org/10.5281/zenodo.23107218)
+The latest code release, **v1.0.7**, aligns the statistical comparisons for Figure 2C and Supplementary Figures S5B, S7C-J, S11A, S12, S22C and S23B-C with the reported analyses. The source tables are unchanged. [GitHub release](https://github.com/Alexandru-Emil/Metabolic_mapping_SSc_skin/releases/tag/v1.0.7) · [Zenodo archive for v1.0.7](https://doi.org/10.5281/zenodo.25566869) · [Code DOI for all versions](https://doi.org/10.5281/zenodo.23107218)
 
 **Study data**
 

@@ -15,9 +15,9 @@ authors:
 repository-code: "https://github.com/Alexandru-Emil/Metabolic_mapping_SSc_skin"
 url: "https://github.com/Alexandru-Emil/Metabolic_mapping_SSc_skin"
 license: MIT
-version: 1.0.6
+version: 1.0.7
 date-released: 2026-12-23
-doi: 10.5281/zenodo.25565934
+doi: 10.5281/zenodo.25566869
 abstract: >-
   Analysis workflows for imaging mass cytometry, Xenium and supporting
   experiments in systemic sclerosis skin, with figure-panel scripts that

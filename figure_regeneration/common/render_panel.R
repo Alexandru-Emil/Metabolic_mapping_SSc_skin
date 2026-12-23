@@ -75,6 +75,14 @@ box_panel <- function(d, x, y, facet = NULL, title = NULL, paired = NULL, violin
     ng <- nlevels(dd[[x]])
     if (test == "none" || ng < 2L) next
     formula <- stats::reformulate(x, y)
+    if (test == "kruskal") {
+      pv <- stats::kruskal.test(formula, data = dd)$p.value
+      label <- data.frame(xmid = (ng + 1) / 2, height = max(dd[[y]]) + .12 * diff(range(dd[[y]])),
+                          text = sprintf("Kruskal-Wallis, p = %.3f", pv))
+      if (!is.null(facet)) label[[facet]] <- dd[[facet]][1]
+      p <- p + geom_text(data = label, aes(x = xmid, y = height, label = text), inherit.aes = FALSE)
+      next
+    }
     if(test=="t") {
       result <- rstatix::t_test(dd, formula, paired=!is.null(paired))
     } else if (test == "wilcox" || ng == 2L) {
@@ -268,7 +276,7 @@ make_panel <- function(d, spec) {
         plots[[length(plots)+1L]] <- ggplot(d,aes(.data[[x]],.data[[y]],colour=Progression_skin,size=n_met_hi_fib))+geom_point()+
           scale_colour_manual(values=colours_for(d$Progression_skin))+labs(x=display_labels(x),y=display_labels(y),subtitle=sprintf("rho = %.2f; p = %.3g",stat$estimate,stat$p.value))+theme_panel()
       }
-    } else plots <- lapply(c("n_analyzed_cells","analyzed_cells_per_mm2"),function(v)box_panel(d,"Progression_skin",v,title=display_labels(v),test="kruskal"))
+    } else plots <- lapply(c("n_analyzed_cells","analyzed_cells_per_mm2"),function(v)box_panel(d,"Progression_skin",v,title=display_labels(v),test=spec$test))
     return(wrap_plots(plots,ncol=2))
   }
   if (type == "model_frequency") return(ggplot(d,aes(scenario_label,frequency,fill=predicted_ec_state_like))+geom_col(position="dodge")+scale_y_continuous(labels=scales::percent)+labs(x=NULL,y="Predicted state frequency",fill=NULL)+theme_panel())
