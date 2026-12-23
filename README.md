@@ -2,13 +2,13 @@
 
 Analysis code for **Single cell mapping of the metabolic landscape of skin fibrosis in systemic sclerosis**, by Devakumar, Li, Filla, Rius Rigau, Györfi, Zhi, Zhu, Qi, Tümerdem, Neelagar, Wang, Liang, Bergmann, Schett, Distler and Matei.
 
-The latest code release, **v1.0.5**, corrects the plots for supplementary panels S10A-C, S11B and S22B-C. [GitHub release](https://github.com/Alexandru-Emil/Metabolic_mapping_SSc_skin/releases/tag/v1.0.5) · [Zenodo archive for v1.0.5](https://doi.org/10.5281/zenodo.24720206) · [Code DOI for all versions](https://doi.org/10.5281/zenodo.23107218)
+The latest code release, **v1.0.6**, updates the checksum for the corrected Figure S17D source table. The plotting code is unchanged. [GitHub release](https://github.com/Alexandru-Emil/Metabolic_mapping_SSc_skin/releases/tag/v1.0.6) · [Zenodo archive for v1.0.6](https://doi.org/10.5281/zenodo.25565934) · [Code DOI for all versions](https://doi.org/10.5281/zenodo.23107218)
 
 **Study data**
 
 - **Xenium spatial transcriptomics** for six skin samples, including transcript coordinates, morphology images and the gene panel. Files are available by access request. [Zenodo dataset](https://doi.org/10.5281/zenodo.24680417)
 - **Bulk RNA-seq gene counts and sample metadata** are available by access request. [Zenodo dataset](https://doi.org/10.5281/zenodo.23118953)
-- **Figure source data** are publicly available. [Zenodo dataset](https://doi.org/10.5281/zenodo.23121925)
+- **Figure source data** are publicly available. [Latest dataset](https://doi.org/10.5281/zenodo.23107365) · [Version 1.0.2 used for this release](https://doi.org/10.5281/zenodo.25565933)
 
 Preprint: Devakumar, V., Li, Y.-N., Filla, T. et al. **Single cell mapping of the metabolic landscape of skin fibrosis in systemic sclerosis.** *bioRxiv* (2025). [10.1101/2025.04.14.648761](https://doi.org/10.1101/2025.04.14.648761).
 
@@ -21,10 +21,10 @@ Preprint: Devakumar, V., Li, Y.-N., Filla, T. et al. **Single cell mapping of th
 
 Use R 4.4.1 and the package versions in [`figure_regeneration/environment.lock`](figure_regeneration/environment.lock). 
 
-Unzip `Source_data_repository_20261003_corrected.zip` into an external directory. Its SHA-256 is:
+Unzip `Source_data_repository_20261223_corrected.zip` into an external directory. Its SHA-256 is:
 
 ```text
-9dbe0e7d23f5ec2d2caa1c95c3331e24bfb6ec0dd813bd96ce3c0729079e4f52
+0bb699d45bd60d1925b06d743db743cffdd478ac041118b0667e1b480c5819f8
 ```
 
 From the repository root, run:

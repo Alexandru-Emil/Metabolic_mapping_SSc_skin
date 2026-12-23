@@ -71,7 +71,7 @@ source_table_hashes <- c(
   "Figure_S16/Panel_C_values.csv" = "99f384ce89ec7828cf69013043b5a45fe7e92e44bbcab77cbaaf73dae9ae442f",
   "Figure_S17/Panel_B_values.csv" = "0c9983271ac35ae8f918468a4b5c5e225cdc7f9f5478922fdd147d6e7d7c70de",
   "Figure_S17/Panel_C_values.csv" = "a6a259bc5a23ab87e1d5cf825fc9f122822ba4c188e0737da6779663860f61b2",
-  "Figure_S17/Panel_D_values.csv" = "ed6f185d322786715c90ec072eb1b472573903b774ccf56e0cb7788360c50c5a",
+  "Figure_S17/Panel_D_values.csv" = "58f4dd013c308dbb1aee266696afa9b0b6c0623e5da421cbd4908c177883a27f",
   "Figure_S18/Panel_A_values.csv" = "d6d08ab1a099b02b77a451bcfed96ad44c6122a8be553e4193577d1d1214e628",
   "Figure_S18/Panel_B_values.csv" = "d6d08ab1a099b02b77a451bcfed96ad44c6122a8be553e4193577d1d1214e628",
   "Figure_S19/Panel_A_values.csv" = "86e0f58f2b903dbf23927f6f20e00cd16bdbf6a71a3f45523a2c273adbc6eb55",
